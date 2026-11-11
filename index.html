@@ -618,13 +618,15 @@ V.about=()=>`${head('О проекте')}
  <div class="card"><b>Бета-тест</b><p class="quote" style="font-size:14px">30 ноября – 20 декабря 2026 · 10 участников · бесплатно</p></div>`;
 
 /* ---------- boot ---------- */
-function boot(){ if(!S.onb) R={name:'onb1',p:{}}; render(); }
+let booted=false;
+function boot(){ if(booted) return; booted=true; if(!S.onb) R={name:'onb1',p:{}}; render(); }
 if(tg){
   document.body.classList.add('tg');
   try{ tg.ready(); tg.expand(); tg.setHeaderColor('#F6F3EA'); tg.setBackgroundColor('#F6F3EA'); }catch(e){}
   try{ tg.BackButton.onClick(()=>back()); }catch(e){}
   const u=tg.initDataUnsafe&&tg.initDataUnsafe.user; if(u&&(!S.name||S.name==='Имя')) S.name=u.first_name||S.name;
-  try{ tg.CloudStorage.getItem('ekotropa',(err,val)=>{ if(!err&&val){ try{ const c=JSON.parse(val); if(c&&c.leaves) S=c; }catch(e){} } boot(); }); }
+  setTimeout(boot,1200);
+  try{ tg.CloudStorage.getItem('ekotropa',(err,val)=>{ if(booted) return; if(!err&&val){ try{ const c=JSON.parse(val); if(c&&c.leaves) S=c; }catch(e){} } boot(); }); }
   catch(e){ boot(); }
 } else boot();
 </script>
