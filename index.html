@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Эко-тропа</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap">
+<style>
+/* Layout: one phone-sized app, centered on wide screens, full-bleed on phones. Single light "paper" look taken from the team's Figma. */
+:root{
+  --paper:#F6F3EA; --card:#FFFDF8; --white:#FFFFFF;
+  --green:#157949; --green-2:#2E5A45; --lime:#B2CF62; --dark:#1F3A2E;
+  --mint:#E6EFE2; --text:#1F3A2E; --body:#3D4F45; --muted:#8C8577; --line:#E9E1CF;
+  --warn:#C2621F; --warn-bg:#F9ECE7; --stage:#DCE3D3;
+  --f:'Nunito', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --shadow:0 4px 10px rgba(31,58,46,.18);
+  color-scheme:light;
+}
+html,body{height:100%}
+body{background:var(--stage);color:var(--text);font-family:var(--f);overflow:hidden}
+*{box-sizing:border-box}
+button{font-family:inherit;color:inherit}
+[hidden]{display:none!important}
+.noise{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+.stage{height:100%;display:flex;align-items:center;justify-content:center;padding:16px}
+.phone{position:relative;width:min(410px,100%);height:min(880px,100%);background-color:var(--paper);border-radius:38px;box-shadow:0 20px 60px rgba(31,58,46,.28);overflow:hidden;overflow:clip;display:flex;flex-direction:column}
+@media (max-width:520px){.stage{padding:0}.phone{width:100%;height:100%;border-radius:0;box-shadow:none}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px 8px}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.3px;color:var(--text);line-height:1}
+.logo small{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:0;margin-top:3px}
+.top-r{display:flex;gap:8px;align-items:center}
+.leaves{position:relative;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;background:var(--lime);color:#fff;font-weight:800;font-size:15px;white-space:nowrap}
+.leaves svg{width:16px;height:16px}
+.ava{width:38px;height:38px;border-radius:50%;background:var(--green);color:#fff;font-weight:900;border:0;cursor:pointer;font-size:16px}
+#view{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 20px 24px;scrollbar-width:none}
+#view::-webkit-scrollbar{display:none}
+.screen{display:flex;flex-direction:column;gap:14px;animation:in .32s ease both}
+.screen.rev{animation-name:inBack}
+@keyframes in{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes inBack{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+nav.tabs{position:relative;display:flex;justify-content:space-around;padding:12px 8px calc(12px + env(safe-area-inset-bottom,0px));background:var(--lime)}
+nav.tabs::before{content:"";position:absolute;inset:0;opacity:.9;pointer-events:none}
+nav.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#fff;font-weight:800;font-size:13px;min-width:64px;min-height:48px;cursor:pointer;border-radius:12px}
+nav.tabs button.on{color:var(--green)}
+nav.tabs svg{width:26px;height:26px}
+h1{font-size:26px;font-weight:900;margin:0;line-height:1.15;text-wrap:balance}
+h2{font-size:18px;font-weight:900;margin:0;color:var(--green-2)}
+p{margin:0}
+.sub{font-size:14px;color:var(--muted);font-weight:700}
+.card{background:var(--card);border-radius:24px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.card.dark{background:var(--dark);color:#fff}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--mint);color:var(--green-2);font-weight:800;font-size:12.5px;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--dark)}
+.chip.gray{background:#EEE9DC;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:0;border-radius:18px;background:var(--green);color:#fff;font-weight:800;font-size:18px;box-shadow:var(--shadow);cursor:pointer;width:100%;padding:0 16px;transition:transform .12s, opacity .2s, background .2s}
+.btn:active{transform:scale(.97)}
+.btn.lime{background:var(--lime);color:var(--dark)}
+.btn.ghost{background:var(--card);color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+.btn.small{min-height:44px;font-size:15px;border-radius:14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;color:var(--green);font-weight:800;font-size:15px;cursor:pointer;padding:6px 0}
+.back{width:46px;height:46px;border-radius:14px;background:var(--green);border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.back svg{width:22px;height:22px}
+.bar{height:11px;border-radius:999px;background:var(--mint);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--lime);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.card.dark .bar{background:var(--green-2)}
+.num{font-variant-numeric:tabular-nums}
+.quote{font-size:15px;color:var(--body);line-height:1.4;font-weight:600}
+.scene{width:100%;height:auto;display:block;border-radius:18px}
+.scene *{transition:opacity .8s ease, transform .8s ease, fill .9s ease}
+.scene .tr.gone{opacity:0;transform:translateY(16px)}
+.scene .mb{transform-box:fill-box;transform-origin:center}
+.scene .bobw{transform-box:fill-box;transform-origin:center}.scene.happy .bobw{animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:var(--shadow)}
+.tile b{display:block;font-size:24px;font-weight:900;color:var(--green)}
+.tile span{font-size:13px;color:var(--muted);font-weight:700}
+.check{display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:700;line-height:1.35}
+.check i{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid #C9C1AE;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;color:#fff;font-weight:900}
+.check.done i{background:var(--lime);border-color:var(--lime);color:var(--dark)}
+.card.dark .check i{border-color:#6F8F7C}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fr{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:72px;background:var(--white);border-radius:18px;box-shadow:var(--shadow);border:2px solid transparent;cursor:pointer;text-align:left;transition:border-color .2s, transform .12s}
+.fr:active{transform:scale(.97)}
+.fr.on{border-color:var(--green)}
+.fr[disabled]{opacity:.5;cursor:not-allowed}
+.fr b{display:block;font-size:14.5px;font-weight:800;line-height:1.2}
+.fr span{font-size:12px;color:var(--muted);font-weight:700}
+.dot{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:17px}
+.photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:160px;border:2px dashed var(--green);border-radius:22px;background:var(--card);cursor:pointer;text-align:center;padding:12px;overflow:hidden;position:relative}
+.photo.ok{border-style:solid;background:var(--mint)}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
+.photo>*{position:relative}
+.tip{display:flex;gap:10px;background:var(--mint);border-radius:16px;padding:12px 14px;font-size:13.5px;color:var(--body);font-weight:600;line-height:1.35}
+.seg{display:flex;background:var(--mint);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:10px;background:transparent;font-weight:800;font-size:14px;color:var(--body);cursor:pointer;transition:background .2s}
+.seg button.on{background:var(--white);color:var(--text);box-shadow:var(--shadow)}
+.lst{display:flex;flex-direction:column;gap:10px}
+.li{display:flex;align-items:center;gap:12px;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:10px 14px;min-height:54px;font-weight:800}
+.li.me{background:#F0F5E1;border:2px solid var(--lime)}
+.li .pl{width:24px;color:var(--green);font-size:18px;font-weight:900}
+.li .grow{flex:1;min-width:0}
+.li small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+button.li{width:100%;text-align:left;cursor:pointer;font-family:inherit;font-size:15px;color:var(--text)}
+.opt{display:flex;align-items:center;min-height:56px;padding:10px 16px;border-radius:16px;background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow);font-weight:700;font-size:16px;cursor:pointer;text-align:left;width:100%;transition:background .25s,border-color .25s,transform .12s}
+.opt:active{transform:scale(.98)}
+.opt.ok{background:var(--mint);border:2px solid var(--green);font-weight:900;box-shadow:none}
+.opt.bad{background:var(--warn-bg);border:2px solid var(--warn);box-shadow:none}
+.opt[disabled]{cursor:default}
+.fb{border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4;font-weight:600;animation:pop .3s ease both}
+.fb.ok{background:var(--mint)} .fb.bad{background:var(--warn-bg)}
+.fb b{display:block;font-weight:900}
+.fb.ok b{color:var(--green)} .fb.bad b{color:var(--warn)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.qhead{display:flex;gap:12px;align-items:flex-start;background:var(--dark);color:#fff;border-radius:22px;padding:18px 16px;box-shadow:var(--shadow)}
+.qhead .q{font-size:19px;font-weight:900;line-height:1.3}
+.qmark{flex:none;width:40px;height:40px;border-radius:50%;background:var(--lime);color:var(--dark);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
+.dots{display:flex;gap:4px}
+.dots i{flex:1;height:5px;border-radius:9px;background:#E2DCCB;transition:background .3s}
+.dots i.on{background:var(--green)}
+.hcard{background:var(--card);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+.hcard .band{padding:14px 16px;color:#fff}
+.hcard .band small{display:block;font-weight:900;font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:.85}
+.hcard .band b{font-size:22px;font-weight:900;line-height:1.2}
+.hcard .body{padding:16px;display:flex;flex-direction:column;gap:10px}
+.yn{display:flex;gap:10px;font-size:14px;font-weight:700;line-height:1.35}
+.yn i{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:12px}
+.yn.y i{background:var(--mint);color:var(--green)} .yn.n i{background:var(--warn-bg);color:var(--warn)}
+.why{display:flex;gap:10px;background:var(--paper);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--body);font-weight:600;line-height:1.35}
+.why .dot{width:30px;height:30px;font-size:14px;background:#C9C1AE}
+/* level path */
+.path{display:flex;flex-direction:column;position:relative}
+.lv{display:grid;grid-template-columns:44px 1fr;gap:12px;position:relative;padding-bottom:16px}
+.lv:not(:last-child)::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:3px;background:var(--line)}
+.lv.done:not(:last-child)::before{background:var(--lime)}
+.lvn{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;background:#E2DCCB;color:var(--muted);border:0;cursor:pointer;position:relative;z-index:1}
+.lv.done .lvn{background:var(--lime);color:var(--dark)}
+.lv.cur .lvn{background:var(--green);color:#fff;box-shadow:0 0 0 6px rgba(178,207,98,.45);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(178,207,98,.15)}}
+.lvc{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left;font-family:inherit;color:inherit;width:100%}
+.lv.cur .lvc{border:2px solid var(--green)}
+.lv.lock .lvc{opacity:.75}
+.lvc b{font-size:16px;font-weight:900}
+.lvc p{font-size:13.5px;color:var(--body);font-weight:600;line-height:1.35}
+.lvc .q{font-style:italic;color:var(--muted)}
+.lvc.sel{outline:3px solid var(--lime);outline-offset:2px}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bdg{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;font-weight:800;line-height:1.2;padding:10px 4px;border-radius:16px;background:var(--white);border:1px solid var(--line)}
+.bdg .ic{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--lime)}
+.bdg .ic svg{width:24px;height:24px}
+.bdg.off{opacity:.45}
+.bdg.off .ic{background:#E2DCCB}
+.sw{width:50px;height:30px;border-radius:999px;background:#D7D0BF;border:0;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:var(--green)} .sw.on::after{transform:translateX(20px)}
+input[type=text],textarea,select{font-family:inherit;font-size:15px;font-weight:700;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--white);color:var(--text);width:100%}
+textarea{min-height:90px;resize:vertical}
+.stars{display:flex;gap:8px}
+.stars button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--white);font-size:22px;cursor:pointer;color:#C9C1AE}
+.stars button.on{background:var(--lime);border-color:var(--lime);color:var(--dark)}
+.code{font-size:28px;font-weight:900;letter-spacing:3px;color:var(--green);text-align:center;padding:14px;border:2px dashed var(--green);border-radius:16px;background:var(--card);user-select:all}
+/* overlay + toast */
+#ov{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--dark);color:#fff;padding:40px 22px 24px;gap:14px;overflow-y:auto;animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{transform:translateY(100%)}to{transform:none}}
+.conf{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards;pointer-events:none;z-index:30}
+@keyframes fall{to{transform:translateY(960px) rotate(540deg);opacity:.9}}
+#toast{position:absolute;left:16px;right:16px;bottom:96px;z-index:40;background:var(--dark);color:#fff;border-radius:16px;padding:12px 16px;font-weight:800;font-size:14px;box-shadow:var(--shadow);transform:translateY(20px);opacity:0;transition:.3s;pointer-events:none}
+#toast.show{transform:none;opacity:1}
+.spin{width:44px;height:44px;border-radius:50%;border:5px solid var(--mint);border-top-color:var(--green);animation:sp 0.9s linear infinite;margin:0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.center{text-align:center}
+.big{font-size:44px;font-weight:900;color:var(--green);line-height:1}
+.demo{border:2px dashed var(--muted);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;background:transparent}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.tg .stage{padding:0}
+body.tg .phone{width:100%;height:100%;border-radius:0;box-shadow:none}
+html,body{margin:0}
+</style>
+</head>
+<body>
+<div class="stage"><div class="phone noise" id="phone">
+  <header class="top" id="hdr"></header>
+  <main id="view" aria-live="polite"></main>
+  <nav class="tabs noise" id="tabs" aria-label="Разделы"></nav>
+  <div id="toast" role="status"></div>
+</div></div>
+
+<script>
+/* ---------- data ---------- */
+const LV=[
+ {n:1,name:'Свалка',min:0,home:'Водоём завален бутылками и пакетами, вода мутная. Маскот прячется у берега.',quote:'Тут столько бутылок… Мне даже плыть некуда.',reward:'Старт: открыта шпаргалка «Треугольник из стрелок»'},
+ {n:2,name:'Засорено',min:50,home:'Половина мусора убрана, но вода ещё мутная и над домом висит туча.',quote:'Ого, стало просторнее! Спасибо, что не сдаёшься.',reward:'Открыта викторина недели'},
+ {n:3,name:'Расчищено',min:120,home:'Осталось две бутылки. Выросли камыши, сквозь тучу пробивается солнце.',quote:'Смотри, выросли камыши! Осталось чуть-чуть.',reward:'Аксессуар для маскота: [придумайте сами]'},
+ {n:4,name:'Чисто',min:200,home:'Мусора нет, вода прозрачная, светит солнце.',quote:'Мой дом чистый! Помоги теперь моим друзьям.',reward:'Значок «Хранитель воды» + открыт следующий маскот'},
+ {n:5,name:'Цветёт',min:300,home:'На воде кувшинки, в воде рыбки, всё сияет. Маскот танцует.',quote:'Здесь снова живут рыбки и цветут кувшинки!',reward:'Золотая рамка в рейтинге и сертификат бета-тестера'}
+];
+const MOOD=['грустный','грустный','спокойный','радостный','счастливый'];
+const FR=[
+ {id:'plastic',name:'Пластик',color:'#6E98A8',m:'[Маскот 1]',home:'водоём',tip:'Смотри цифру в треугольнике: 1 и 2 принимают почти везде. Ополосни и сомни бутылку, сними крышку.'},
+ {id:'paper',name:'Бумага и картон',color:'#A86E36',m:'[Маскот 2]',home:'[дом]',tip:'Только сухая и чистая бумага. Чеки и жирные коробки — в общий мусор.'},
+ {id:'glass',name:'Стекло и металл',color:'#736C5F',m:'[Маскот 3]',home:'[дом]',tip:'Только бутылки и банки. Металлические банки сплющи. Посуда и зеркала — не сюда.'},
+ {id:'f4',name:'[фракция 4]',color:'#4F8A4F',m:'[Маскот 4]',home:'[дом]',locked:true},
+ {id:'f5',name:'[фракция 5]',color:'#C2621F',m:'[Маскот 5]',home:'[дом]',locked:true}
+];
+const CARDS=[
+ {tag:'Маркировка',c:'#2E5A45',t:'Треугольник из стрелок',lead:'Петля Мёбиуса значит: материал в принципе можно переработать. Цифра внутри — из чего сделана упаковка.',y:['Ищи знак на дне или сбоку упаковки','Смотри на цифру и буквы под треугольником'],n:['Знак не гарантирует, что упаковку примут в твоём городе'],why:'сначала узнай материал, потом ищи, куда его сдать.'},
+ {tag:'Пластик',c:'#5E87AA',t:'Какие цифры сдавать',lead:'Цифра в треугольнике — тип пластика. Чем «популярнее» цифра, тем легче её сдать.',y:['Почти везде: 1 PET (бутылки), 2 HDPE (флаконы, канистры)','Часто: 5 PP (контейнеры, крышки), 4 LDPE (плотные пакеты, плёнка)'],n:['Редко: 3 PVC, 6 PS (пенопласт, одноразовая посуда)','Почти никогда: 7 OTHER — смесь материалов'],why:'если на пластике нет цифры, его, скорее всего, не возьмут.'},
+ {tag:'Подготовка',c:'#2E5A45',t:'Перед тем как сдать',lead:'Тридцать секунд подготовки — и упаковка точно пойдёт в переработку.',y:['Слей остатки и ополосни','Сомни бутылку, сплющи банку и коробку','Сними крышку: она часто из другого пластика'],n:['Не сдавай тару с едой или жидкостью внутри'],why:'грязная упаковка может испортить всю партию вторсырья.'},
+ {tag:'Бумага',c:'#A86E36',t:'Бумага и картон',lead:'Бумагу перерабатывают в новый картон, туалетную бумагу и упаковку.',y:['Коробки, газеты, журналы, тетради','Офисная бумага, картонные втулки'],n:['Кассовые чеки — это термобумага','Жирные и мокрые коробки, салфетки','Бумажные стаканчики (внутри пластиковый слой) — обычно не берут'],why:'от коробки из-под пиццы можно оторвать чистую крышку и сдать её.'},
+ {tag:'Стекло',c:'#736C5F',t:'Какое стекло сдавать',lead:'Принимают только стеклянную тару — бутылки и банки.',y:['Бутылки любого цвета','Банки из-под соусов, варенья, детского питания'],n:['Зеркала и оконное стекло','Посуда, жаропрочное стекло, ёлочные игрушки','Лампочки'],why:'у посуды и зеркал другой состав, они портят плавку.'},
+ {tag:'Металл',c:'#736C5F',t:'Банки и крышки',lead:'Алюминий можно переплавлять снова и снова без потери качества.',y:['Алюминиевые банки из-под напитков','Жестяные консервные банки','Металлические крышки'],n:['Баллончики от лаков и красок — не в общий контейнер'],why:'сплющенная банка занимает в контейнере гораздо меньше места.'},
+ {tag:'Сложная упаковка',c:'#5E87AA',t:'Коробки от молока и сока',lead:'Это многослойная упаковка: картон, пластик и фольга. Маркировка — 81 или 84 C/PAP.',y:['Ополосни и сложи коробку плоско','Проверь, принимает ли пункт такую упаковку'],n:['Не клади в обычную бумагу'],why:'слои разделяют на отдельных заводах, поэтому берут не везде.'},
+ {tag:'Опасные отходы',c:'#C2621F',t:'Батарейки и лампы',lead:'Их нельзя выбрасывать в общий мусор и в контейнеры для вторсырья.',y:['Копи дома в отдельной коробке','Сдавай в специальные боксы в магазинах электроники и ТЦ'],n:['Батарейки и ртутные лампы — в общий бак','Разбитый градусник — сначала узнай, как безопасно собрать ртуть'],why:'вредные вещества попадают в почву и воду.'},
+ {tag:'Еда',c:'#C2621F',t:'Как выбрасывать меньше еды',lead:'Самый простой способ не выбрасывать еду — не покупать лишнего.',y:['Загляни в холодильник и составь список перед магазином','Ставь старые продукты вперёд, новые назад','Замораживай то, что не успеваешь съесть'],n:['Не готовь «с запасом» на неделю, если не уверен, что доешь'],why:'вместе с выброшенной едой пропадают вода, земля и труд, ушедшие на её производство.'},
+ {tag:'Где сдать',c:'#2E5A45',t:'Как найти пункт приёма',lead:'Если рядом нет контейнеров, отсортированное можно копить и сдавать раз в неделю-две.',y:['Приложение «Уберу» от РЭО — карта пунктов','Поиск в картах: «приём вторсырья» и твой район','Фандоматы в магазинах — для бутылок и банок'],n:[],why:'в Эко-тропе отчёт засчитывается и тогда, когда ты копишь отсортированное дома.'}
+];
+const QUIZ=[
+ {tab:'Неделя 1',theme:'Пластик',qs:[
+  {q:'Бутылку из-под воды принимают почти везде. Какая на ней цифра?',o:['3 PVC','1 PET','7 OTHER'],a:1,e:'1 PET — самый «ходовой» пластик, из него делают бутылки.'},
+  {q:'Что сделать с бутылкой перед сдачей?',o:['Сдать с остатками воды','Ополоснуть, сомнуть, снять крышку','Разрезать на мелкие кусочки'],a:1,e:'Чистая сплющенная бутылка не испортит партию и займёт меньше места.'},
+  {q:'Одноразовый пенопластовый контейнер обычно помечен цифрой…',o:['1 PET','2 HDPE','6 PS'],a:2,e:'6 PS (полистирол) принимают редко — лучше реже покупать такую упаковку.'},
+  {q:'Из чего чаще всего сделан флакон от шампуня?',o:['2 HDPE','6 PS','3 PVC'],a:0,e:'2 HDPE — плотный пластик, его принимают почти везде.'},
+  {q:'Нужно ли снимать крышку с бутылки?',o:['Нет, её всегда сдают вместе','Да, крышка часто из другого пластика','Крышку выбрасывают в стекло'],a:1,e:'Крышки обычно из 5 PP или 2 HDPE, а бутылка — из 1 PET.'}]},
+ {tab:'Неделя 2',theme:'Маркировка',qs:[
+  {q:'Что означает треугольник из стрелок?',o:['Упаковку точно примут в любом пункте','Материал можно переработать','Упаковка сделана из бумаги'],a:1,e:'Это знак перерабатываемости, но не гарантия приёма — проверяй пункт.'},
+  {q:'Что значит цифра 7 OTHER?',o:['Самый ценный пластик','Биоразлагаемый пластик','Смесь материалов, почти не перерабатывается'],a:2,e:'7 OTHER — «всё остальное», такой пластик почти не берут.'},
+  {q:'Знак 84 C/PAP стоит на…',o:['Коробке от молока или сока','Газете','Алюминиевой банке'],a:0,e:'C/PAP — комбинированная упаковка: картон, пластик и фольга.'},
+  {q:'Какой знак у алюминия?',o:['70 GL','41 ALU','20 PAP'],a:1,e:'41 ALU — алюминий, GL — стекло, PAP — бумага.'},
+  {q:'Буквы PAP в маркировке означают…',o:['Бумагу и картон','Пластик','Стекло'],a:0,e:'PAP — бумага и картон, GL — стекло, ALU — алюминий.'}]},
+ {tab:'Неделя 3',theme:'Новый год без лишнего',qs:[
+  {q:'Куда выбросить кассовый чек?',o:['В контейнер для бумаги','В общий мусор','В контейнер для пластика'],a:1,e:'Чек — термобумага с химическим покрытием, её не перерабатывают.'},
+  {q:'Разбилась стеклянная ёлочная игрушка. Куда её?',o:['В контейнер для стекла','В контейнер для металла','В общий мусор, завернув осколки'],a:2,e:'Принимают только стеклянную тару — бутылки и банки.'},
+  {q:'Что делать с коробкой от пиццы?',o:['Целиком в бумагу','Чистую часть — в бумагу, жирную — в общий мусор','Целиком в общий мусор'],a:1,e:'Жир портит бумажную массу, но чистый картон сдать можно.'},
+  {q:'Подарочная бумага с блёстками и фольгой — куда?',o:['В общий мусор','В контейнер для бумаги','В контейнер для пластика'],a:0,e:'Блёстки и фольга мешают переработке. Простую крафт-бумагу можно сдать.'},
+  {q:'После праздника осталось много салатов. Что лучше?',o:['Сразу выбросить','Убрать в холодильник и доесть в 1–2 дня','Оставить на столе до утра'],a:1,e:'А в следующий раз — список покупок и меньше блюд «про запас».'}]}
+];
+const OTHERS=[['[Участник 1]',4,12],['[Участник 2]',3,14],['[Участник 3]',2,8],['[Участник 4]',2,6],['[Участник 5]',1,5],['[Участник 6]',1,3]];
+const BADGES=[
+ {id:'first',t:'Первый отчёт',ok:s=>s.reports.length>0,ic:'M5 13l4 4L19 7'},
+ {id:'streak3',t:'3 дня подряд',ok:s=>s.streak>=3,ic:'M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-5 1-8z'},
+ {id:'streak7',t:'Неделя без пропусков',ok:s=>s.streak>=7,ic:'M4 8h16v12H4zM8 4v6M16 4v6'},
+ {id:'marks',t:'Знаток маркировки',ok:s=>(s.quiz[1]||0)>=5,ic:'M12 4l8 14H4z'},
+ {id:'water',t:'Хранитель воды',ok:s=>lvOf(s.leaves.plastic).n>=4,ic:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z'},
+ {id:'allq',t:'Все викторины',ok:s=>[0,1,2].every(i=>s.quiz[i]!=null),ic:'M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .8-1 1.5V14M12 18v.5'},
+ {id:'friend',t:'Друг природы',ok:s=>s.invited,ic:'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M17 8v6M14 11h6'},
+ {id:'challenge',t:'Челлендж недели',ok:s=>s.challengeClaimed,ic:'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z'},
+ {id:'bloom',t:'Дом цветёт',ok:s=>lvOf(s.leaves.plastic).n>=5,ic:'M12 12m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0M12 3v4M12 17v4M3 12h4M17 12h4'}
+];
+
+/* ---------- state ---------- */
+const DEF=()=>({onb:0,name:'Имя',leaves:{plastic:180,paper:90,glass:40,f4:0,f5:0},streak:3,
+  reports:[{f:'plastic',d:'Вчера, 19:40'},{f:'paper',d:'Вчера, 19:42'},{f:'plastic',d:'2 дня назад'}],
+  today:{plastic:0,paper:0,glass:0},weekPlastic:1,quiz:{},invited:false,remind:true,time:'20:00',challengeClaimed:false,dayTask:false,fb:null});
+const tg=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData?window.Telegram.WebApp:null;
+let S; try{S=JSON.parse(localStorage.getItem('ekotropa'))}catch(e){} if(!S||!S.leaves) S=DEF();
+const save=()=>{ if(S.reports.length>40) S.reports=S.reports.slice(0,40); const j=JSON.stringify(S);
+  try{localStorage.setItem('ekotropa',j)}catch(e){}
+  try{ if(tg&&tg.CloudStorage&&j.length<4000) tg.CloudStorage.setItem('ekotropa',j,()=>{}); }catch(e){} };
+const haptic=t=>{try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred(t||'light')}catch(e){}};
+const lvOf=x=>[...LV].reverse().find(l=>x>=l.min);
+const nextLv=x=>LV.find(l=>l.min>x);
+const total=()=>Object.values(S.leaves).reduce((a,b)=>a+b,0);
+const frOf=id=>FR.find(f=>f.id===id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- icons ---------- */
+const I={
+ home:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 11 12 4l8 7v9H4z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+ paw:'<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="14" r="5.5" stroke="currentColor" stroke-width="2.2"/><circle cx="6.5" cy="6.5" r="2.4" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="2.4" stroke="currentColor" stroke-width="2"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none"><path d="M5 20V12M12 20V5M19 20v-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+ doc:'<svg viewBox="0 0 24 24" fill="none"><path d="M5 4h11l3 3v13H5z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 11h6M9 15h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ leaf:'<svg viewBox="0 0 24 24"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15z" fill="#fff"/><path d="M5 19 13 11" stroke="#B2CF62" stroke-width="2" stroke-linecap="round"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ cam:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none"><path d="M4 8h3l2-3h6l2 3h3v11H4z" stroke="#2E5A45" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" stroke="#2E5A45" stroke-width="2"/></svg>',
+ info:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="flex:none"><circle cx="12" cy="12" r="9" stroke="#2E5A45" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="#2E5A45" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ plus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+ lock:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>'
+};
+
+/* ---------- scene (mascot home) ---------- */
+const SKY=['#CFC6B4','#D6D6C4','#DDE7D3','#D6ECF2','#CDEBF5'], GROUND=['#9E9580','#A9A486','#B5CC93','#99C99C','#86C38E'], WATER=['#8E9A8A','#97AFA6','#8EBCC7','#7FB8D6','#6FB3DD'];
+const TRASH=[6,4,2,0,0];
+function sceneSVG(lvn,id){
+  const tr=[[96,158,-15,'#E9E1CF'],[205,168,12,'#C9D7C2'],[150,176,-5,'#B9C4CC'],[240,154,20,'#D9CBB0'],[72,174,8,'#C9D7C2'],[268,174,-12,'#E9E1CF']];
+  return `<svg class="scene" id="${id}" viewBox="0 0 340 200" role="img" aria-label="Дом маскота">
+  <rect class="sky" width="340" height="200"/>
+  <g data-op="0,0,.55,1,1"><circle cx="292" cy="40" r="22" fill="#F2B27E"/></g>
+  <g data-op=".8,.6,.25,0,0"><ellipse cx="86" cy="38" rx="56" ry="17" fill="#8C8577"/><ellipse cx="250" cy="30" rx="40" ry="12" fill="#8C8577"/></g>
+  <ellipse class="gr" cx="170" cy="214" rx="240" ry="80"/>
+  <ellipse class="wa" cx="170" cy="166" rx="128" ry="26"/>
+  <g data-op="0,0,1,1,1"><rect x="44" y="120" width="4" height="44" rx="2" fill="#4F8A4F"/><rect x="52" y="128" width="4" height="36" rx="2" fill="#4F8A4F"/><rect x="286" y="122" width="4" height="42" rx="2" fill="#4F8A4F"/><rect x="294" y="130" width="4" height="34" rx="2" fill="#4F8A4F"/><ellipse cx="46" cy="120" rx="3.5" ry="8" fill="#7A5A3A"/><ellipse cx="288" cy="122" rx="3.5" ry="8" fill="#7A5A3A"/></g>
+  <g data-op="0,0,0,0,1"><ellipse cx="118" cy="170" rx="14" ry="5" fill="#4F8A4F"/><circle cx="118" cy="166" r="4" fill="#F2A7B8"/><ellipse cx="226" cy="164" rx="12" ry="4.5" fill="#4F8A4F"/><circle cx="226" cy="160" r="3.5" fill="#F2A7B8"/>
+     <path d="M262 176c6-6 14-6 18 0-4 6-12 6-18 0zm18 0 6-4v8z" fill="#F2B27E"/><circle cx="24" cy="150" r="4" fill="#F6E27A"/><circle cx="318" cy="152" r="4" fill="#F2A7B8"/><circle cx="34" cy="160" r="3" fill="#F2A7B8"/></g>
+  <g data-op="0,0,0,1,1" fill="#fff"><path d="M60 64l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M240 80l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M200 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+  ${tr.map((t,i)=>`<g transform="translate(${t[0]} ${t[1]}) rotate(${t[2]})"><g class="tr" data-i="${i}"><rect x="-15" y="-6" width="30" height="12" rx="4" fill="${t[3]}" stroke="#8C8577" stroke-width="1.5"/><rect x="13" y="-3" width="5" height="6" rx="1.5" fill="#8C8577"/></g></g>`).join('')}
+  <g transform="translate(170 110)"><g class="bobw"><g class="mb"><circle r="44" fill="#FFFFFF" fill-opacity=".72" stroke="#2E5A45" stroke-width="2" stroke-dasharray="6 4"/>
+   <text y="-4" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="12" fill="#2E5A45">маскот</text>
+   <text class="mood" y="12" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="11" fill="#2E5A45">(${MOOD[lvn-1]})</text></g></g></g>
+  </svg>`;
+}
+function applyLevel(svg,lvn){
+  if(!svg) return; const i=lvn-1;
+  svg.querySelector('.sky').style.fill=SKY[i]; svg.querySelector('.gr').style.fill=GROUND[i]; svg.querySelector('.wa').style.fill=WATER[i];
+  svg.querySelectorAll('[data-op]').forEach(g=>g.style.opacity=g.dataset.op.split(',')[i]);
+  svg.querySelectorAll('.tr').forEach(t=>t.classList.toggle('gone',+t.dataset.i>=TRASH[i]));
+  const mb=svg.querySelector('.mb'); mb.style.transform=`scale(${[.9,.95,1,1.08,1.14][i]})`;
+  svg.querySelector('.mood').textContent='('+MOOD[i]+')';
+  svg.classList.toggle('happy',lvn>=4);
+}
+const initScenes=()=>document.querySelectorAll('svg.scene[data-lv]').forEach(s=>applyLevel(s,+s.dataset.lv));
+function scene(lvn,id){return sceneSVG(lvn,id).replace('<svg ',`<svg data-lv="${lvn}" `)}
+
+/* ---------- ui helpers ---------- */
+const $=s=>document.querySelector(s);
+let toastT; function toast(m){const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2400)}
+function confetti(n=50){const ph=$('#phone'); const cols=['#B2CF62','#F2B27E','#FFFFFF','#9CC5A1','#F6E27A'];
+  for(let i=0;i<n;i++){const d=document.createElement('div'); d.className='conf'; d.style.left=Math.random()*100+'%'; d.style.background=cols[i%5]; d.style.animationDuration=(1.6+Math.random()*1.4)+'s'; d.style.animationDelay=(Math.random()*.4)+'s'; ph.appendChild(d); setTimeout(()=>d.remove(),3400);}}
+function countUp(el,from,to,ms=900){if(!el) return; const t0=performance.now(); const f=t=>{const k=Math.min(1,(t-t0)/ms); el.textContent=Math.round(from+(to-from)*k); if(k<1) requestAnimationFrame(f)}; requestAnimationFrame(f)}
+const pct=x=>{const l=lvOf(x),n=nextLv(x); return n?Math.round((x-l.min)/(n.min-l.min)*100):100};
+
+/* ---------- router ---------- */
+let R={name:'home',p:{}}, hist=[];
+function go(name,p={},opt={}){ if(!opt.noHist) hist.push(R); R={name,p}; render(opt.back?'rev':''); }
+function back(){ R=hist.pop()||{name:'home',p:{}}; render('rev'); }
+const TABS=[['home','Дом',I.home],['zoo','Звери',I.paw],['rating','Рейтинг',I.chart],['help','Справка',I.doc]];
+const tabOf={home:'home',path:'home',report:'home',check:'home',done:'home',zoo:'zoo',animal:'zoo',rating:'rating',help:'help',quiz:'help',profile:'',history:'',invite:'',feedback:'',about:''};
+function render(dir){
+  const onb=R.name.startsWith('onb');
+  $('#hdr').hidden=onb; $('#tabs').hidden=onb||R.name==='check';
+  $('#hdr').innerHTML=`<div class="logo">Эко-тропа<small>Привет, ${esc(S.name)}!</small></div>
+   <div class="top-r"><div class="leaves noise">${I.leaf}<span class="num" id="lvs">${total()}</span></div><button class="ava" data-go="profile" aria-label="Профиль">${esc((S.name||'?')[0].toUpperCase())}</button></div>`;
+  $('#tabs').innerHTML=TABS.map(([k,l,ic])=>`<button data-tab="${k}" class="${tabOf[R.name]===k?'on':''}">${ic}${l}</button>`).join('');
+  const v=$('#view'); v.innerHTML=`<div class="screen ${dir||''}">${(V[R.name]||V.home)(R.p)}</div>`; v.scrollTop=0;
+  initScenes(); (AFTER[R.name]||(()=>{}))(R.p); save();
+  if(tg&&tg.BackButton){ if(hist.length&&!R.name.startsWith('onb')) tg.BackButton.show(); else tg.BackButton.hide(); }
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-go],[data-tab],[data-act],[data-back]'); if(!t) return; haptic();
+  if(t.dataset.back!=null) return back();
+  if(t.dataset.tab){ hist=[]; return go(t.dataset.tab,{},{noHist:true}); }
+  if(t.dataset.go) return go(t.dataset.go, t.dataset.p?JSON.parse(t.dataset.p):{});
+  const a=ACT[t.dataset.act]; if(a) a(t);
+});
+const head=(title,sub)=>`<div class="row"><button class="back" data-back aria-label="Назад">${I.back}</button><div><h1 style="font-size:23px">${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div></div>`;
+
+/* ---------- views ---------- */
+const V={}, AFTER={}, ACT={};
+let tmp={};
+
+V.onb1=()=>`<div style="height:24px"></div>
+ <div class="center"><div class="big" style="font-size:46px">Эко-тропа</div></div>
+ <p class="center quote" style="font-size:18px">Сортируй мусор — и дом твоего зверя станет чище</p>
+ ${scene(5,'sc-onb')}
+ <div class="row" style="justify-content:center;flex-wrap:wrap"><span class="chip">Бета-тест</span><span class="chip">3 недели</span><span class="chip">Бесплатно</span></div>
+ <div style="height:40px"></div>
+ <button class="btn" data-act="onb" data-n="2">Начать</button>`;
+V.onb2=()=>`<h1>Как это работает</h1>
+ ${[['1','Сортируй дома','Пластик, бумагу, стекло — в отдельные пакеты. Не знаешь, куда что? Загляни в «Справку».'],['2','Отчитывайся','Выбери фракцию и сфотографируй пакет. За отчёт — +10 листиков.'],['3','Иди по тропе','Листики очищают дом маскота. 5 уровней: от «Свалки» до «Цветёт».']].map(([n,h,t])=>`<div class="card" style="flex-direction:row;gap:14px"><div class="dot" style="background:var(--green)">${n}</div><div style="display:flex;flex-direction:column;gap:4px"><b style="font-size:17px">${h}</b><p style="font-size:14px;color:var(--body);font-weight:600;line-height:1.35">${t}</p></div></div>`).join('')}
+ <h2>Так меняется дом</h2>
+ <div class="grid2" style="grid-template-columns:repeat(3,1fr);gap:8px">${[1,3,5].map(l=>`<div class="center" style="display:flex;flex-direction:column;gap:4px">${scene(l,'mini'+l)}<b style="font-size:12px">${LV[l-1].name}</b></div>`).join('')}</div>
+ <button class="btn" data-act="onb" data-n="3">Понятно, дальше</button>`;
+V.onb3=()=>`<h1>Перед стартом</h1>
+ <p class="quote">Это бета-тест студенческого проекта. Мы бережём ваши данные.</p>
+ <label for="nm" class="sub">Как к вам обращаться?</label><input id="nm" type="text" value="${esc(S.name==='Имя'?'':S.name)}" placeholder="Имя">
+ <div class="card" style="gap:14px">
+  <button class="check ${tmp.c18?'done':''}" data-act="tg" data-k="c18" style="background:none;border:0;text-align:left;padding:0;cursor:pointer"><i>${tmp.c18?'✓':''}</i>Мне есть 18 лет</button>
+  <button class="check ${tmp.cpd?'done':''}" data-act="tg" data-k="cpd" style="background:none;border:0;text-align:left;padding:0;cursor:pointer"><i>${tmp.cpd?'✓':''}</i>Согласен(на) на обработку данных: фото не публикуются, геолокацию не собираем</button>
+ </div>
+ <div class="tip">${I.info}<span>В отчёте по проекту — только обезличенные цифры: сколько отчётов и как изменились знания.</span></div>
+ <button class="btn" data-act="start" ${tmp.c18&&tmp.cpd?'':'disabled'}>Поехали!</button>`;
+ACT.onb=t=>go('onb'+t.dataset.n);
+ACT.tg=t=>{const nm=$('#nm'); if(nm) S.name=nm.value.trim()||'Имя'; tmp[t.dataset.k]=!tmp[t.dataset.k]; go('onb3',{}, {noHist:true});};
+ACT.start=()=>{const nm=$('#nm'); S.name=(nm&&nm.value.trim())||S.name||'Имя'; S.onb=1; hist=[]; go('home',{},{noHist:true}); toast('Добро пожаловать на Эко-тропу!');};
+
+V.home=()=>{const x=S.leaves.plastic,l=lvOf(x),n=nextLv(x);
+ const ch1=(S.quiz[1]!=null), ch2=S.weekPlastic>=2;
+ return `<div class="card">
+  <div class="between"><b style="font-size:20px">[Маскот 1]</b><span class="chip">Уровень ${l.n} · ${l.name}</span></div>
+  ${scene(l.n,'sc-home')}
+  <p class="quote">«${l.quote}»</p>
+  <div class="between"><span class="sub" style="font-size:13px">${n?`До уровня ${n.n} «${n.name}»`:'Максимальный уровень'}</span><b class="num" style="color:var(--lime);font-size:18px">${x}${n?' / '+n.min:''}</b></div>
+  <div class="bar"><i style="width:${pct(x)}%"></i></div>
+  <button class="link" data-go="path" data-p='{"f":"plastic"}' style="align-self:flex-start">Тропа уровней →</button>
+ </div>
+ <button class="btn" data-go="report">${I.plus} Отчитаться о сортировке</button>
+ <div class="card">
+  <div class="between"><b>Задание дня</b><span class="chip">+5 листиков</span></div>
+  <div class="check ${S.dayTask?'done':''}"><i>${S.dayTask?'✓':''}</i>Отчитайся о сортировке хотя бы раз</div>
+ </div>
+ <div class="card dark">
+  <div class="between"><span style="color:var(--lime);font-weight:900;font-size:12px;letter-spacing:1px">ЧЕЛЛЕНДЖ НЕДЕЛИ 2</span><span class="chip lime">+30</span></div>
+  <b style="font-size:18px">Разберись в маркировке</b>
+  <div class="check ${ch1?'done':''}"><i>${ch1?'✓':''}</i>Пройди викторину недели 2</div>
+  <div class="check ${ch2?'done':''}"><i>${ch2?'✓':''}</i>Сдай 2 отчёта по пластику (${Math.min(2,S.weekPlastic)}/2)</div>
+  ${S.challengeClaimed?'<span class="chip lime" style="align-self:flex-start">Награда получена</span>':(ch1&&ch2?'<button class="btn lime small" data-act="claim">Забрать +30 листиков</button>':'<button class="btn small" style="background:var(--green-2)" data-go="quiz" data-p=\'{"w":1}\'>К викторине недели</button>')}
+ </div>
+ <div class="tiles"><div class="tile"><b class="num">${S.streak} дн.</b><span>подряд без пропусков</span></div><div class="tile"><b class="num">${S.reports.length}</b><span>отчётов за всё время</span></div></div>
+ <div class="card dark"><div class="between"><b>Вернём природе долг</b><span style="color:#9CC5A1;font-weight:700;font-size:13px">все участники</span></div>
+  <div class="bar"><i style="width:${Math.min(100,Math.round((16+S.reports.length)/30*100))}%"></i></div>
+  <span style="color:#9CC5A1;font-weight:700;font-size:13px">${16+S.reports.length} из 30 отчётов — общая цель бета-теста</span></div>`;};
+ACT.claim=()=>{S.challengeClaimed=true; S.leaves.plastic+=30; levelCheck('plastic',S.leaves.plastic-30); render(); toast('+30 листиков за челлендж!');};
+
+V.path=p=>{const f=frOf(p.f||'plastic'),x=S.leaves[f.id],cur=lvOf(x); tmp.sel=tmp.sel||cur.n; const main=f.id==='plastic';
+ return `${head(f.m,`${f.name} · дом: ${f.home}`)}
+ <div class="card" style="padding:12px">${scene(tmp.sel,'sc-path')}
+  <div class="between"><span class="chip ${tmp.sel===cur.n?'':'gray'}">${tmp.sel===cur.n?'Сейчас':'Предпросмотр'}: уровень ${tmp.sel} · ${LV[tmp.sel-1].name}</span><b class="num" style="color:var(--green)">${x} листиков</b></div></div>
+ ${main?'':'<div class="tip">'+I.info+'<span>Уровни такие же, как у [Маскот 1]. Дом, характер и истории этого маскота — придумайте сами.</span></div>'}
+ <h2>Тропа уровней</h2><p class="sub" style="margin-top:-8px">Нажми на уровень, чтобы увидеть, как изменится дом</p>
+ <div class="path">${LV.map(l=>{const st=l.n<cur.n?'done':l.n===cur.n?'cur':'lock';
+  return `<div class="lv ${st}"><button class="lvn" data-act="lvsel" data-n="${l.n}" aria-label="Уровень ${l.n}">${st==='done'?'✓':l.n}</button>
+  <button class="lvc ${tmp.sel===l.n?'sel':''}" data-act="lvsel" data-n="${l.n}">
+   <div class="between"><b>${l.name}</b><span class="chip ${st==='lock'?'gray':''}">${l.min===0?'старт':'от '+l.min}</span></div>
+   <p>${main?l.home:'[Опишите, как выглядит дом на этом уровне]'}</p>
+   <p class="q">«${main?l.quote:'[фраза маскота]'}»</p>
+   <span class="chip lime" style="align-self:flex-start;white-space:normal">Награда: ${l.reward}</span>
+   ${st==='cur'&&nextLv(x)?`<div class="bar"><i style="width:${pct(x)}%"></i></div><span class="sub" style="font-size:12px">ещё ${nextLv(x).min-x} листиков до «${nextLv(x).name}»</span>`:''}
+  </button></div>`}).join('')}</div>
+ <div class="card"><b>Как заработать листики</b>
+  ${[['Отчёт о сортировке','+10'],['Верный ответ в викторине','+5'],['Задание дня','+5'],['Челлендж недели','+30']].map(([a,b])=>`<div class="between"><span style="font-weight:700;font-size:14px">${a}</span><span class="chip">${b}</span></div>`).join('')}
+ </div>
+ <button class="btn" data-go="report" data-p='{"f":"${f.id}"}' ${f.locked?'disabled':''}>${I.plus} Отчитаться</button>`;};
+AFTER.path=()=>{};
+ACT.lvsel=t=>{tmp.sel=+t.dataset.n; const svg=$('#sc-path'); applyLevel(svg,tmp.sel);
+  document.querySelectorAll('.lvc').forEach(c=>c.classList.toggle('sel',+c.dataset.n===tmp.sel));
+  const x=S.leaves[(R.p.f||'plastic')],cur=lvOf(x); const chip=svg.parentElement.querySelector('.chip');
+  chip.textContent=(tmp.sel===cur.n?'Сейчас':'Предпросмотр')+': уровень '+tmp.sel+' · '+LV[tmp.sel-1].name; chip.classList.toggle('gray',tmp.sel!==cur.n);};
+
+V.report=p=>{if(p.f&&!tmp.rf) tmp.rf=p.f; const f=tmp.rf&&frOf(tmp.rf); const lim=f&&S.today[f.id]>=2;
+ return `${head('Что ты отсортировал(а)?')}
+ <div class="grid2">${FR.map(x=>`<button class="fr ${tmp.rf===x.id?'on':''}" data-act="pickf" data-f="${x.id}" ${x.locked?'disabled':''}><span class="dot" style="background:${x.color}">${x.locked?I.lock:'?'}</span><span><b>${x.name}</b><span>${x.locked?'скоро':x.m}</span></span></button>`).join('')}</div>
+ <h2 style="font-size:16px">Фото пакета или контейнера</h2>
+ <label class="photo ${tmp.photo?'ok':''}" for="ph">
+  ${tmp.photo?(tmp.photoUrl?`<img src="${tmp.photoUrl}" alt="">`:'')+'<span class="dot" style="background:var(--green);width:56px;height:56px;font-size:26px">✓</span><b style="color:var(--green)">Фото добавлено</b><span class="sub" style="font-size:13px">Нажми, чтобы переснять</span>'
+   :I.cam+'<b style="color:var(--green-2)">Сфотографировать</b><span class="sub" style="font-size:12px">лица и адреса в кадр не попадают</span>'}
+ </label>
+ <input id="ph" type="file" accept="image/*" capture="environment" hidden>
+ ${tmp.photo?'':'<button class="link" data-act="demoPhoto" style="align-self:center">Нет фото под рукой — взять пример</button>'}
+ ${f?`<div class="tip">${I.info}<span>${f.tip}</span></div>`:''}
+ ${lim?'<div class="fb bad"><b>Лимит на сегодня</b>Не больше 2 отчётов в день по одной фракции. Выбери другую или возвращайся завтра.</div>':''}
+ <button class="btn" data-act="send" ${f&&tmp.photo&&!lim?'':'disabled'}>Отправить · +10 листиков</button>
+ <p class="sub center" style="font-size:12px">Не больше 2 отчётов в день по одной фракции</p>`;};
+AFTER.report=()=>{const i=$('#ph'); if(i) i.onchange=()=>{const file=i.files[0]; if(!file) return; tmp.photo=1; try{tmp.photoUrl=URL.createObjectURL(file)}catch(e){} go('report',R.p,{noHist:true});};};
+ACT.pickf=t=>{tmp.rf=t.dataset.f; go('report',R.p,{noHist:true});};
+ACT.demoPhoto=()=>{tmp.photo=1; tmp.photoUrl=null; go('report',R.p,{noHist:true});};
+ACT.send=()=>{const f=tmp.rf; const before=S.leaves[f]; go('check',{f,before},{noHist:true});};
+
+V.check=p=>{const f=frOf(p.f),l=lvOf(p.before);
+ return `<div style="height:20px"></div><p class="center" style="color:var(--lime);font-weight:900;letter-spacing:1.5px;font-size:14px">ПРОВЕРЯЕМ ОТЧЁТ…</p>
+ <div class="spin"></div>
+ <div class="card" style="padding:12px">${scene(l.n,'sc-check')}</div>
+ <p class="center sub">${f.name} · ${f.m}</p>`;};
+AFTER.check=p=>{setTimeout(()=>{
+  const f=p.f; S.leaves[f]+=10; S.today[f]=(S.today[f]||0)+1; if(f==='plastic') S.weekPlastic++;
+  let bonus=0; if(!S.dayTask){S.dayTask=true; bonus=5; S.leaves[f]+=5;}
+  const now=new Date(); S.reports.unshift({f,d:'Сегодня, '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')});
+  if(S.streak<4 && S.reports.filter(r=>r.d.startsWith('Сегодня')).length===1) S.streak++;
+  tmp.photo=0; tmp.photoUrl=null; tmp.rf=null;
+  go('done',{f,before:p.before,bonus},{noHist:true});
+ },1400);};
+
+V.done=p=>{const f=frOf(p.f),after=S.leaves[f.id],lb=lvOf(p.before),la=lvOf(after),n=nextLv(after);
+ const q=QUIZ[Math.floor(Math.random()*3)].qs[Math.floor(Math.random()*5)]; tmp.dq=q;
+ return `<div class="center" style="display:flex;flex-direction:column;gap:4px;margin-top:6px">
+  <span style="color:var(--lime);font-weight:900;letter-spacing:1.5px;font-size:14px">ОТЧЁТ ПРИНЯТ</span>
+  <div class="big">+<span class="num" id="plus">0</span> листиков</div>
+  <span class="sub">${f.name} · ${f.m} · <span class="num">${after}</span>${n?' / '+n.min:''}</span></div>
+ <div class="card" style="padding:12px">${scene(lb.n,'sc-done')}
+  <p class="quote center">«${la.n>lb.n?la.quote:'Спасибо! Ещё '+(n?n.min-after:0)+' листиков — и мой дом станет лучше.'}»</p>
+  <div class="bar"><i id="donebar" style="width:${pct(p.before)}%"></i></div></div>
+ ${p.bonus?'<div class="fb ok"><b>Задание дня выполнено</b>+5 бонусных листиков</div>':''}
+ <div class="card" id="dq"><div class="between"><b>Вопрос от маскота</b><span class="chip">+5 листиков</span></div>
+  <p style="font-weight:800;font-size:15px">${q.q}</p>
+  ${q.o.map((o,i)=>`<button class="opt" data-act="dqa" data-i="${i}" style="font-size:14px;min-height:48px">${o}</button>`).join('')}
+  <div id="dqfb"></div></div>
+ <button class="btn" data-act="doneHome">Вернуться в дом</button>`;};
+AFTER.done=p=>{const after=S.leaves[p.f]; countUp($('#plus'),0,10+(p.bonus||0)); countUp($('#lvs'),total()-10-(p.bonus||0),total());
+  setTimeout(()=>{applyLevel($('#sc-done'),lvOf(after).n); const b=$('#donebar'); if(b) b.style.width=pct(after)+'%';},500);
+  tmp.lvUp = lvOf(after).n>lvOf(p.before).n ? {f:p.f,n:lvOf(after).n} : null;
+  if(tmp.lvUp) setTimeout(()=>showLevelUp(tmp.lvUp),1600);};
+ACT.dqa=t=>{const q=tmp.dq,i=+t.dataset.i,ok=i===q.a; document.querySelectorAll('#dq .opt').forEach((b,j)=>{b.disabled=true; if(j===q.a) b.classList.add('ok'); else if(j===i) b.classList.add('bad');});
+  if(ok){S.leaves.plastic+=5; countUp($('#lvs'),total()-5,total()); save();}
+  $('#dqfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Верно! +5 листиков.':'Не совсем.'}</b>${q.e}</div>`;};
+ACT.doneHome=()=>{hist=[]; go('home',{},{noHist:true});};
+function levelCheck(f,before){const a=lvOf(S.leaves[f]).n; if(a>lvOf(before).n) setTimeout(()=>showLevelUp({f,n:a}),400);}
+function showLevelUp(u){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success')}catch(e){}const f=frOf(u.f),l=LV[u.n-1]; const ov=document.createElement('div'); ov.id='ov'; ov.className='noise';
+  ov.innerHTML=`<p class="center" style="color:var(--lime);font-weight:900;letter-spacing:2px">НОВЫЙ УРОВЕНЬ!</p>
+  <h1 class="center" style="color:#fff;font-size:32px">Уровень ${l.n} · ${l.name}</h1>
+  <p class="center" style="color:#DCEBDD;font-weight:700">${f.m}: «${l.quote}»</p>
+  ${scene(Math.max(1,l.n-1),'sc-lv')}
+  <div style="background:var(--green-2);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="color:var(--lime);font-weight:900;font-size:12px;letter-spacing:1px">НАГРАДА</span><b>${l.reward}</b></div>
+  <div style="flex:1"></div>
+  <button class="btn lime" data-act="closeLv">Ура!</button>
+  <button class="btn ghost" data-act="closeLv" data-to="invite">Похвастаться другу</button>`;
+  $('#phone').appendChild(ov); initScenes(); setTimeout(()=>applyLevel($('#sc-lv'),l.n),700); confetti(60);}
+ACT.closeLv=t=>{const o=$('#ov'); if(o) o.remove(); if(t.dataset.to) go(t.dataset.to); else {hist=[]; go('home',{},{noHist:true});}};
+
+V.zoo=()=>`<div><h1>Мои звери</h1><p class="sub">Каждая фракция очищает дом своего зверя</p></div>
+ ${FR.map(f=>{const x=S.leaves[f.id],l=lvOf(x); return f.locked?
+  `<div class="li" style="border:2px dashed #C9C1AE;background:transparent"><span class="dot" style="background:#E2DCCB;color:var(--muted)">${I.lock}</span><div class="grow">${f.m}<small>${f.name} · фракцию и зверя придумайте</small></div></div>`:
+  `<button class="li" data-go="path" data-p='{"f":"${f.id}"}' style="box-shadow:var(--shadow)"><span class="dot" style="background:${f.color}">?</span><div class="grow"><div class="between"><span>${f.m}</span><small style="display:inline">${f.name}</small></div><small style="color:var(--green-2)">Ур. ${l.n} · ${l.name}</small><div class="bar" style="height:8px;margin-top:5px"><i style="width:${pct(x)}%"></i></div></div></button>`}).join('')}
+ <div class="li" style="border:2px dashed #C9C1AE;background:transparent"><span class="dot" style="background:#E2DCCB;color:var(--muted)">${I.lock}</span><div class="grow">Редкий зверь<small>Откроется за 30 дней без пропусков</small></div></div>`;
+
+V.rating=()=>{const me=['Вы',S.reports.filter(r=>/Сегодня|Вчера|2 дня/.test(r.d)).length,S.reports.length]; tmp.rt=tmp.rt||0;
+ const rows=[...OTHERS,me].sort((a,b)=>b[1+tmp.rt]-a[1+tmp.rt]);
+ return `<h1>Рейтинг</h1>
+ <div class="card dark" style="flex-direction:row;gap:14px;align-items:center"><span class="dot" style="background:#736C5F;width:54px;height:54px">?</span>
+  <div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="color:var(--lime);font-weight:900;font-size:12px;letter-spacing:1px">ЧЕЛЛЕНДЖ НЕДЕЛИ 2</span><b style="font-size:17px">Разберись в маркировке</b><span style="color:#DCEBDD;font-size:13px;font-weight:600;line-height:1.35">Найди дома 3 разных значка переработки и пройди викторину.</span></div></div>
+ <div class="seg">${['За эту неделю','За всё время'].map((t,i)=>`<button class="${tmp.rt===i?'on':''}" data-act="rt" data-i="${i}">${t}</button>`).join('')}</div>
+ <div class="lst">${rows.map((r,i)=>`<div class="li ${r[0]==='Вы'?'me':''}"><span class="pl">${i+1}</span><span class="grow">${r[0]}</span><span class="num" style="font-weight:700;color:var(--body)">${r[1+tmp.rt]} отчётов</span></div>`).join('')}</div>
+ <p class="sub center" style="font-size:12px">Бета-тест: 10 участников, 30.11 – 20.12. Участники — примеры.</p>`;};
+ACT.rt=t=>{tmp.rt=+t.dataset.i; go('rating',{},{noHist:true});};
+
+V.help=()=>{tmp.hs=tmp.hs||0; tmp.ci=tmp.ci||0;
+ return `<h1>Справка</h1>
+ <div class="seg">${['Шпаргалки','Викторина','Где сдать'].map((t,i)=>`<button class="${tmp.hs===i?'on':''}" data-act="hs" data-i="${i}">${t}</button>`).join('')}</div>
+ ${[helpCards,helpQuiz,helpWhere][tmp.hs]()}`;};
+ACT.hs=t=>{tmp.hs=+t.dataset.i; go('help',{},{noHist:true});};
+function helpCards(){const c=CARDS[tmp.ci]; return `<div class="between"><span class="sub">10 карточек: как сортировать без ошибок</span><b class="num" style="color:var(--green)">${tmp.ci+1} / 10</b></div>
+ <div class="dots">${CARDS.map((_,i)=>`<i class="${i<=tmp.ci?'on':''}"></i>`).join('')}</div>
+ <div class="hcard" id="hc"><div class="band" style="background:${c.c}"><small>${c.tag}</small><b>${c.t}</b></div>
+ <div class="body"><p class="quote" style="font-weight:600">${c.lead}</p>
+  ${c.y.map(t=>`<div class="yn y"><i>✓</i>${t}</div>`).join('')}${c.n.map(t=>`<div class="yn n"><i>✕</i>${t}</div>`).join('')}
+  <div class="why"><span class="dot">?</span><span><b>[Маскот] объясняет:</b> ${c.why}</span></div></div></div>
+ <div class="grid2"><button class="btn ghost small" data-act="card" data-d="-1">← Назад</button><button class="btn small" data-act="card" data-d="1">Дальше →</button></div>`;}
+ACT.card=t=>{tmp.ci=(tmp.ci+ +t.dataset.d+10)%10; const v=$('#view .screen'); go('help',{},{noHist:true});};
+AFTER.help=()=>{const h=$('#hc'); if(!h) return; let x0=null; h.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+  h.addEventListener('touchend',e=>{if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>50){tmp.ci=(tmp.ci+(dx<0?1:-1)+10)%10; go('help',{},{noHist:true});} x0=null;});};
+function helpQuiz(){return `<p class="sub">Каждую неделю — 5 вопросов. За верный ответ +5 листиков.</p>
+ ${QUIZ.map((w,i)=>{const r=S.quiz[i]; return `<button class="li" data-go="quiz" data-p='{"w":${i}}' style="box-shadow:var(--shadow)"><span class="dot" style="background:${r!=null?'var(--lime)':'var(--green)'};color:${r!=null?'var(--dark)':'#fff'}">${r!=null?'✓':i+1}</span><div class="grow">${w.tab}: ${w.theme}<small>${r!=null?'Лучший результат: '+r+' из 5':'5 вопросов · не пройдено'}</small></div></button>`}).join('')}`;}
+function helpWhere(){return `<div class="card"><b>Пластик, бумага, стекло</b><p class="quote" style="font-size:14px">Ищи контейнеры для раздельного сбора во дворе или у магазинов. Нет рядом — копи дома и сдавай раз в неделю-две: отчёт засчитывается.</p></div>
+ <div class="card"><b>Карты пунктов</b><p class="quote" style="font-size:14px">Приложение «Уберу» от РЭО — карта пунктов приёма. Или поиск в картах: «приём вторсырья» и твой район.</p></div>
+ <div class="card"><b>Бутылки и банки</b><p class="quote" style="font-size:14px">Фандоматы в супермаркетах принимают ПЭТ-бутылки и алюминиевые банки.</p></div>
+ <div class="card"><b>Батарейки и лампы</b><p class="quote" style="font-size:14px">Боксы в магазинах электроники и торговых центрах. Не выбрасывай в общий бак.</p></div>
+ <div class="card" style="border:2px dashed var(--muted);box-shadow:none;background:transparent"><b>Пункты рядом с вузом</b><p class="quote" style="font-size:14px">[Добавьте 2–3 адреса, где удобно сдать вторсырьё вашим тестерам]</p></div>`;}
+
+V.quiz=p=>{const w=QUIZ[p.w||0]; if(!tmp.qz||tmp.qz.w!==(p.w||0)) tmp.qz={w:p.w||0,i:0,right:0,picked:null,started:false,done:false};
+ const z=tmp.qz;
+ if(!z.started) return `${head('Викторина недели',w.tab)}
+  <div class="seg">${QUIZ.map((x,i)=>`<button class="${z.w===i?'on':''}" data-act="qw" data-i="${i}">${x.tab}</button>`).join('')}</div>
+  <div class="card dark center" style="padding:26px 18px;gap:8px"><span style="color:#9CC5A1;font-weight:900;letter-spacing:1.5px;font-size:13px">ТЕМА</span><b style="font-size:26px">${w.theme}</b><span style="color:#DCEBDD;font-weight:700">5 вопросов · до +25 листиков</span>${S.quiz[z.w]!=null?`<span class="chip lime" style="align-self:center">Лучший результат: ${S.quiz[z.w]} из 5</span>`:''}</div>
+  ${scene(3,'sc-qi')}
+  <button class="btn" data-act="qstart">Начать</button>`;
+ if(z.done){const r=z.right; return `${head('Викторина недели',w.tab)}
+  <div class="card dark center" style="padding:28px 18px;gap:8px"><span style="color:#9CC5A1;font-weight:900;letter-spacing:1.5px;font-size:13px">${w.theme.toUpperCase()}</span><b class="num" style="font-size:52px;color:var(--lime)">${r} из 5</b><b style="font-size:17px">+${r*5} листиков в дом маскота</b>
+  <span style="color:#DCEBDD;font-weight:600;line-height:1.4">${r===5?'Идеально! Ты разбираешься в сортировке лучше многих.':r>=3?'Неплохо! Загляни в шпаргалки — там ответы на все вопросы.':'Есть куда расти. Шпаргалки помогут.'}</span></div>
+  ${scene(r>=3?5:3,'sc-qr')}
+  <button class="btn ghost" data-act="qagain">Пройти ещё раз</button>
+  <button class="btn lime" data-act="qcards">Повторить шпаргалки</button>`;}
+ const q=w.qs[z.i];
+ return `${head('Викторина недели',w.tab)}
+  <div class="between"><b style="color:var(--green)">${w.theme}</b><b style="color:var(--green)" class="num">Вопрос ${z.i+1} из 5</b></div>
+  <div class="dots">${w.qs.map((_,i)=>`<i class="${i<=z.i?'on':''}"></i>`).join('')}</div>
+  <div class="qhead"><span class="qmark">?</span><span class="q">${q.q}</span></div>
+  ${q.o.map((o,i)=>{let c=''; if(z.picked!=null){ if(i===q.a) c='ok'; else if(i===z.picked) c='bad'; } return `<button class="opt ${c}" data-act="qa" data-i="${i}" ${z.picked!=null?'disabled':''}>${o}</button>`}).join('')}
+  ${z.picked!=null?`<div class="fb ${z.picked===q.a?'ok':'bad'}"><b>${z.picked===q.a?'Верно! +5 листиков.':'Не совсем.'}</b>${q.e}</div><button class="btn" data-act="qnext">${z.i<4?'Следующий вопрос':'Узнать результат'}</button>`:''}`;};
+ACT.qw=t=>{tmp.qz=null; go('quiz',{w:+t.dataset.i},{noHist:true});};
+ACT.qstart=()=>{tmp.qz.started=true; go('quiz',R.p,{noHist:true});};
+ACT.qa=t=>{const z=tmp.qz,q=QUIZ[z.w].qs[z.i]; z.picked=+t.dataset.i; if(z.picked===q.a){z.right++; S.leaves.plastic+=5;} go('quiz',R.p,{noHist:true});};
+ACT.qnext=()=>{const z=tmp.qz; if(z.i<4){z.i++; z.picked=null;} else {z.done=true; const before=S.leaves.plastic-z.right*5; S.quiz[z.w]=Math.max(S.quiz[z.w]||0,z.right); if(z.right===5) setTimeout(()=>confetti(50),300); levelCheck('plastic',before);} go('quiz',R.p,{noHist:true});};
+ACT.qagain=()=>{tmp.qz=null; go('quiz',R.p,{noHist:true});};
+ACT.qcards=()=>{tmp.hs=0; hist=[]; go('help',{},{noHist:true});};
+
+V.profile=()=>`${head('Профиль')}
+ <div class="card" style="flex-direction:row;align-items:center;gap:14px"><div class="ava" style="width:60px;height:60px;font-size:26px;display:flex;align-items:center;justify-content:center">${esc((S.name||'?')[0].toUpperCase())}</div>
+  <div style="flex:1;min-width:0"><label for="pn" class="sub" style="font-size:12px">Имя</label><input id="pn" type="text" value="${esc(S.name)}"></div></div>
+ <div class="tiles"><div class="tile"><b class="num">${total()}</b><span>листиков всего</span></div><div class="tile"><b class="num">${S.reports.length}</b><span>отчётов</span></div><div class="tile"><b class="num">${S.streak} дн.</b><span>серия</span></div><div class="tile"><b class="num">${Object.keys(S.quiz).length} / 3</b><span>викторин пройдено</span></div></div>
+ <h2>Достижения</h2>
+ <div class="badges">${BADGES.map(b=>{const on=b.ok(S); return `<div class="bdg ${on?'':'off'}"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="${b.ic}" stroke="${on?'#1F3A2E':'#8C8577'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>${b.t}</div>`}).join('')}</div>
+ <div class="lst">
+  <button class="li" data-go="history"><span class="grow">История отчётов<small>${S.reports.length} отчётов</small></span>›</button>
+  <div class="li"><span class="grow">Напоминание каждый день<small>${S.remind?'в '+S.time:'выключено'}</small></span>
+   ${S.remind?`<select id="tm" aria-label="Время" style="width:96px;padding:8px">${['09:00','13:00','18:00','20:00','22:00'].map(t=>`<option ${t===S.time?'selected':''}>${t}</option>`).join('')}</select>`:''}
+   <button class="sw ${S.remind?'on':''}" data-act="remind" aria-label="Напоминание"></button></div>
+  <button class="li" data-go="invite"><span class="grow">Пригласить друга<small>${S.invited?'Код отправлен':'Достижение «Друг природы»'}</small></span>›</button>
+  <button class="li" data-go="feedback"><span class="grow">Обратная связь по бета-тесту<small>${S.fb?'Спасибо, отзыв сохранён':'Что понравилось и что починить'}</small></span>›</button>
+  <button class="li" data-go="about"><span class="grow">О проекте<small>Кто сделал Эко-тропу</small></span>›</button>
+ </div>
+ <div class="demo"><b>Режим показа на защите</b><p class="sub" style="font-size:13px">Чтобы быстро показать прокачку уровней</p>
+  <div class="grid2"><button class="btn small" data-act="demo50">+50 листиков [Маскот 1]</button><button class="btn small ghost" data-act="demoReset">Сбросить прогресс</button></div>
+  <button class="btn small ghost" data-act="demoOnb">Показать онбординг</button></div>`;
+AFTER.profile=()=>{const n=$('#pn'); if(n) n.onchange=()=>{S.name=n.value.trim()||'Имя'; save(); render();}; const tm=$('#tm'); if(tm) tm.onchange=()=>{S.time=tm.value; save(); toast('Напомним в '+S.time);};};
+ACT.remind=()=>{S.remind=!S.remind; go('profile',{},{noHist:true}); toast(S.remind?'Напоминания включены':'Напоминания выключены');};
+ACT.demo50=()=>{const b=S.leaves.plastic; S.leaves.plastic+=50; save(); render(); toast('+50 листиков'); levelCheck('plastic',b);};
+ACT.demoReset=()=>{S=DEF(); S.onb=1; S.leaves.plastic=0; S.reports=[]; S.streak=0; S.weekPlastic=0; tmp={}; save(); hist=[]; go('home',{},{noHist:true}); toast('Прогресс сброшен: [Маскот 1] на уровне «Свалка»');};
+ACT.demoOnb=()=>{tmp={}; hist=[]; go('onb1',{},{noHist:true});};
+
+V.history=()=>`${head('История отчётов')}
+ ${S.reports.length?`<div class="lst">${S.reports.map(r=>{const f=frOf(r.f); return `<div class="li"><span class="dot" style="background:${f.color};width:34px;height:34px;font-size:13px">+10</span><span class="grow">${f.name}<small>${f.m}</small></span><small>${r.d}</small></div>`}).join('')}</div>`
+ :'<div class="card center"><b>Пока пусто</b><p class="sub">Первый отчёт появится здесь</p><button class="btn" data-go="report">Отчитаться</button></div>'}`;
+V.invite=()=>`${head('Пригласить друга')}
+ ${scene(4,'sc-inv')}
+ <p class="quote">Отправь другу код — он присоединится к бета-тесту, а ты получишь достижение «Друг природы».</p>
+ <div class="code" id="cd">ECO-7K2Q</div>
+ <button class="btn" data-act="copy">Скопировать приглашение</button>
+ <div class="tip">${I.info}<span id="invtxt">Привет! Я играю в Эко-тропу — сортирую мусор и спасаю зверей. Присоединяйся к бета-тесту: [ссылка на бота: t.me/имя_бота], код ECO-7K2Q</span></div>`;
+ACT.copy=()=>{const txt=$('#invtxt').textContent; const done=()=>{S.invited=true; save(); toast('Приглашение скопировано');};
+  try{navigator.clipboard.writeText(txt).then(done,()=>{selectText(); done();});}catch(e){selectText(); done();}};
+function selectText(){const r=document.createRange(); r.selectNodeContents($('#invtxt')); const s=getSelection(); s.removeAllRanges(); s.addRange(r);}
+V.feedback=()=>{tmp.st=tmp.st||(S.fb?S.fb.st:0); return `${head('Обратная связь')}
+ <p class="quote">Вы участвуете в бета-тесте. Расскажите, что понравилось и что стоит починить.</p>
+ <b>Насколько удобно пользоваться?</b>
+ <div class="stars">${[1,2,3,4,5].map(i=>`<button class="${i<=tmp.st?'on':''}" data-act="star" data-i="${i}" aria-label="${i} из 5">★</button>`).join('')}</div>
+ <label for="fbt"><b>Что понравилось, что мешало?</b></label>
+ <textarea id="fbt" placeholder="Например: не понял(а), куда сдавать стекло">${esc(S.fb?S.fb.t:'')}</textarea>
+ <button class="btn" data-act="fbsend">Отправить отзыв</button>
+ <div class="tip">${I.info}<span>В прототипе отзыв сохраняется только на этом устройстве. Итоговый опрос: [ссылка на Яндекс Форму].</span></div>`;};
+ACT.star=t=>{tmp.st=+t.dataset.i; const tx=$('#fbt').value; go('feedback',{},{noHist:true}); $('#fbt').value=tx;};
+ACT.fbsend=()=>{S.fb={st:tmp.st,t:$('#fbt').value}; save(); toast('Спасибо! Отзыв сохранён'); back();};
+V.about=()=>`${head('О проекте')}
+ <div class="card"><b style="font-size:18px">Эко-тропа</b><p class="quote" style="font-size:14px">Игровой бот, который помогает привыкнуть сортировать отходы. Каждый отчёт очищает дом маскота — эффект сортировки становится видимым.</p></div>
+ <div class="card"><b>Команда</b><p class="quote" style="font-size:14px">Яна [Фамилия], Диана [Фамилия], Ксения [Фамилия]<br>Направление «Реклама и связи с общественностью»</p></div>
+ <div class="card"><b>Бета-тест</b><p class="quote" style="font-size:14px">30 ноября – 20 декабря 2026 · 10 участников · бесплатно</p></div>`;
+
+/* ---------- boot ---------- */
+function boot(){ if(!S.onb) R={name:'onb1',p:{}}; render(); }
+if(tg){
+  document.body.classList.add('tg');
+  try{ tg.ready(); tg.expand(); tg.setHeaderColor('#F6F3EA'); tg.setBackgroundColor('#F6F3EA'); }catch(e){}
+  try{ tg.BackButton.onClick(()=>back()); }catch(e){}
+  const u=tg.initDataUnsafe&&tg.initDataUnsafe.user; if(u&&(!S.name||S.name==='Имя')) S.name=u.first_name||S.name;
+  try{ tg.CloudStorage.getItem('ekotropa',(err,val)=>{ if(!err&&val){ try{ const c=JSON.parse(val); if(c&&c.leaves) S=c; }catch(e){} } boot(); }); }
+  catch(e){ boot(); }
+} else boot();
+</script>
+</body>
+</html>
