@@ -553,7 +553,7 @@ V.rating=()=>{const me=['Вы',S.reports.filter(r=>/Сегодня|Вчера|2 
   <div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="color:var(--lime);font-weight:900;font-size:12px;letter-spacing:1px">ЧЕЛЛЕНДЖ НЕДЕЛИ 2</span><b style="font-size:17px">Разберись в маркировке</b><span style="color:#DCEBDD;font-size:13px;font-weight:600;line-height:1.35">Найди дома 3 разных значка переработки и пройди викторину.</span></div></div>
  <div class="seg">${['За эту неделю','За всё время'].map((t,i)=>`<button class="${tmp.rt===i?'on':''}" data-act="rt" data-i="${i}">${t}</button>`).join('')}</div>
  <div class="lst">${rows.map((r,i)=>`<div class="li ${r[0]==='Вы'?'me':''}"><span class="pl">${i+1}</span><span class="grow">${r[0]}</span><span class="num" style="font-weight:700;color:var(--body)">${r[1+tmp.rt]} отчётов</span></div>`).join('')}</div>
- <p class="sub center" style="font-size:12px">Бета-тест: 10 участников, 30.11 – 20.12. Участники — примеры.</p>`;};
+ <p class="sub center" style="font-size:12px">Бета-тест: 10 участников, 30.11 – 10.01. Участники — примеры.</p>`;};
 ACT.rt=t=>{tmp.rt=+t.dataset.i; go('rating',{},{noHist:true});};
 
 V.help=()=>{tmp.hs=tmp.hs||0; tmp.ci=tmp.ci||0;
@@ -654,8 +654,8 @@ ACT.star=t=>{tmp.st=+t.dataset.i; const tx=$('#fbt').value; go('feedback',{},{no
 ACT.fbsend=()=>{S.fb={st:tmp.st,t:$('#fbt').value}; save(); toast('Спасибо! Отзыв сохранён'); back();};
 V.about=()=>`${head('О проекте')}
  <div class="card"><b style="font-size:18px">Эко-тропа</b><p class="quote" style="font-size:14px">Игровой бот, который помогает привыкнуть сортировать отходы. Каждый отчёт очищает дом маскота — эффект сортировки становится видимым.</p></div>
- <div class="card"><b>Команда</b><p class="quote" style="font-size:14px">Яна [Фамилия], Диана [Фамилия], Ксения [Фамилия]<br>Направление «Реклама и связи с общественностью»</p></div>
- <div class="card"><b>Бета-тест</b><p class="quote" style="font-size:14px">30 ноября – 20 декабря 2026 · 10 участников · бесплатно</p></div>`;
+ <div class="card"><b>Команда</b><p class="quote" style="font-size:14px">Яна Бабий, Ксения Сушкова, Диана Эльдарова<br>Направление «Реклама и связи с общественностью»</p></div>
+ <div class="card"><b>Бета-тест</b><p class="quote" style="font-size:14px">30 ноября – 10 января 2027 · 10 участников · бесплатно</p></div>`;
 
 /* ---------- boot ---------- */
 let booted=false;
