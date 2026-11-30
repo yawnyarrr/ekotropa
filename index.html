@@ -291,7 +291,7 @@ const TRASH=[6,4,2,0,0];
 const BEAR_SKY=['#889CA9','#A2B5C0','#B8CDD7','#CDE3EC','#DBEDF5'];
 const BEAR_ICE=['#C2CED4','#D0DBE0','#DBE7EB','#E8F1F4','#F3F8FA'];
 const BEAR_WATER=['#526F80','#6A899B','#81A9BB','#91BED2','#A5D1E2'];
-const BEAR_IMAGES=['bear-sad.png','bear-sad.png','bear-neutral.png','bear-happy.png','bear-happy.png'];
+const BEAR_IMAGES=['bear-sad.webp','bear-sad.webp','bear-neutral.webp','bear-happy.webp','bear-happy.webp'];
 function bearScene(lvn,id){
  const i=lvn-1;
  const tr=[[29,157,-20],[299,162,20],[56,181,9],[280,187,-13],[92,187,-12],[256,173,13]];
@@ -309,7 +309,7 @@ function bearScene(lvn,id){
  <g data-op=".8,.6,.25,0,0" fill="#687F8C" opacity=".65"><ellipse cx="46" cy="21" rx="33" ry="9"/><ellipse cx="74" cy="22" rx="28" ry="8"/><ellipse cx="246" cy="20" rx="31" ry="8"/></g>
  <ellipse cx="170" cy="185" rx="90" ry="9" fill="#587C90" opacity=".13"/>
  <g class="bobw"><g class="mb">
- ${['bear-sad.png','bear-neutral.png','bear-happy.png'].map((src,j)=>`<image class="bear-art" data-mood="${j}" href="${src}" x="67" y="16" width="206" height="173" preserveAspectRatio="xMidYMid meet" opacity="${src===BEAR_IMAGES[i]?1:0}"/>`).join('')}
+ ${['bear-sad.webp','bear-neutral.webp','bear-happy.webp'].map((src,j)=>`<image class="bear-art" data-mood="${j}" href="${src}" x="67" y="16" width="206" height="173" preserveAspectRatio="xMidYMid meet" opacity="${src===BEAR_IMAGES[i]?1:0}"/>`).join('')}
  </g></g>
  ${tr.map((t,j)=>`<g transform="translate(${t[0]} ${t[1]}) rotate(${t[2]})"><g class="tr ${j>=TRASH[i]?'gone':''}" data-i="${j}"><rect x="-10" y="-4" width="20" height="8" rx="3" fill="${['#A6B7C4','#C4D1D8','#D9BDAC'][j%3]}" stroke="#617C89" stroke-width="1"/><rect x="9" y="-2" width="4" height="4" rx="1" fill="#617C89"/></g></g>`).join('')}
  <g data-op="0,0,0,.7,1" fill="#fff"><path d="M59 74l2 5 5 2-5 2-2 5-2-5-5-2 5-2z M288 91l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
