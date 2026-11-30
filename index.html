@@ -73,6 +73,8 @@ p{margin:0}
 .scene{width:100%;height:auto;display:block;border-radius:18px}
 .scene *{transition:opacity .8s ease, transform .8s ease, fill .9s ease}
 .scene .tr.gone{opacity:0;transform:translateY(16px)}
+.scene.polar .bear-art{transition:opacity .45s ease}
+@media (prefers-reduced-motion:reduce){.scene.polar *{transition:none!important}.scene.polar.happy .bobw{animation:none}}
 .scene .mb{transform-box:fill-box;transform-origin:center}
 .scene .bobw{transform-box:fill-box;transform-origin:center}.scene.happy .bobw{animation:bob 2.2s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -194,15 +196,15 @@ html,body{margin:0}
 <script>
 /* ---------- data ---------- */
 const LV=[
- {n:1,name:'Свалка',min:0,home:'Водоём завален бутылками и пакетами, вода мутная. Маскот прячется у берега.',quote:'Тут столько бутылок… Мне даже плыть некуда.',reward:'Старт: открыта шпаргалка «Треугольник из стрелок»'},
- {n:2,name:'Засорено',min:50,home:'Половина мусора убрана, но вода ещё мутная и над домом висит туча.',quote:'Ого, стало просторнее! Спасибо, что не сдаёшься.',reward:'Открыта викторина недели'},
- {n:3,name:'Расчищено',min:120,home:'Осталось две бутылки. Выросли камыши, сквозь тучу пробивается солнце.',quote:'Смотри, выросли камыши! Осталось чуть-чуть.',reward:'Аксессуар для маскота: [придумайте сами]'},
+ {n:1,name:'Свалка',min:0,home:'Арктический берег завален бутылками и пакетами, вода мутная. Медведь грустит.',quote:'Тут столько бутылок… Мне даже плыть некуда.',reward:'Старт: открыта шпаргалка «Треугольник из стрелок»'},
+ {n:2,name:'Засорено',min:50,home:'Часть мусора убрана, но вода ещё мутная и над льдинами висит туча.',quote:'Ого, стало просторнее! Спасибо, что не сдаёшься.',reward:'Открыта викторина недели'},
+ {n:3,name:'Расчищено',min:120,home:'Осталось две бутылки. Льдины стали чище, сквозь тучи пробивается солнце.',quote:'Смотри, как светлеет лёд! Осталось чуть-чуть.',reward:'Аксессуар для маскота: [придумайте сами]'},
  {n:4,name:'Чисто',min:200,home:'Мусора нет, вода прозрачная, светит солнце.',quote:'Мой дом чистый! Помоги теперь моим друзьям.',reward:'Значок «Хранитель воды» + открыт следующий маскот'},
- {n:5,name:'Цветёт',min:300,home:'На воде кувшинки, в воде рыбки, всё сияет. Маскот танцует.',quote:'Здесь снова живут рыбки и цветут кувшинки!',reward:'Золотая рамка в рейтинге и сертификат бета-тестера'}
+ {n:5,name:'Цветёт',min:300,home:'Чистые снежные берега и прозрачная вода сияют на солнце. Медведь счастлив.',quote:'Как же здорово снова жить среди чистого снега и льдин!',reward:'Золотая рамка в рейтинге и сертификат бета-тестера'}
 ];
 const MOOD=['грустный','грустный','спокойный','радостный','счастливый'];
 const FR=[
- {id:'plastic',name:'Пластик',color:'#6E98A8',m:'Умка',home:'водоём',tip:'Смотри цифру в треугольнике: 1 и 2 принимают почти везде. Ополосни и сомни бутылку, сними крышку.'},
+ {id:'plastic',name:'Пластик',color:'#6E98A8',m:'Умка',home:'Арктика',tip:'Смотри цифру в треугольнике: 1 и 2 принимают почти везде. Ополосни и сомни бутылку, сними крышку.'},
  {id:'paper',name:'Бумага и картон',color:'#A86E36',m:'[Маскот 2]',home:'[дом]',tip:'Только сухая и чистая бумага. Чеки и жирные коробки — в общий мусор.'},
  {id:'glass',name:'Стекло и металл',color:'#736C5F',m:'[Маскот 3]',home:'[дом]',tip:'Только бутылки и банки. Металлические банки сплющи. Посуда и зеркала — не сюда.'},
  {id:'f4',name:'[фракция 4]',color:'#4F8A4F',m:'[Маскот 4]',home:'[дом]',locked:true},
@@ -286,7 +288,33 @@ const I={
 /* ---------- scene (mascot home) ---------- */
 const SKY=['#CFC6B4','#D6D6C4','#DDE7D3','#D6ECF2','#CDEBF5'], GROUND=['#9E9580','#A9A486','#B5CC93','#99C99C','#86C38E'], WATER=['#8E9A8A','#97AFA6','#8EBCC7','#7FB8D6','#6FB3DD'];
 const TRASH=[6,4,2,0,0];
-const UMKA=['img/umka-sad.png','img/umka-sad.png','img/umka-neutral.png','img/umka-happy.png','img/umka-happy.png'];
+const BEAR_SKY=['#889CA9','#A2B5C0','#B8CDD7','#CDE3EC','#DBEDF5'];
+const BEAR_ICE=['#C2CED4','#D0DBE0','#DBE7EB','#E8F1F4','#F3F8FA'];
+const BEAR_WATER=['#526F80','#6A899B','#81A9BB','#91BED2','#A5D1E2'];
+const BEAR_IMAGES=['img/umka-sad.png','img/umka-sad.png','img/umka-neutral.png','img/umka-happy.png','img/umka-happy.png'];
+function bearScene(lvn,id){
+ const i=lvn-1;
+ const tr=[[29,157,-20],[299,162,20],[56,181,9],[280,187,-13],[92,187,-12],[256,173,13]];
+ return `<svg class="scene polar" id="${id}" data-kind="bear" viewBox="0 0 340 220" role="img" aria-label="Арктический дом белого медведя">
+ <rect class="sky" width="340" height="220" fill="${BEAR_SKY[i]}"/>
+ <g data-op=".08,.15,.45,.8,1"><circle cx="284" cy="38" r="20" fill="#F9F4DD" opacity=".8"/></g>
+ <path d="M0 104 0 63 44 31 79 74 111 42 160 103 220 65 255 89 296 38 340 72 340 104Z" fill="#D6E4EA" opacity=".64"/>
+ <path d="M0 108 0 75 44 31 30 77 48 69 75 90 111 42 100 80 120 78 149 108 220 65 210 94 236 91 255 105 296 38 290 80 311 72 340 87 340 108Z" fill="#F0F6F8" opacity=".78"/>
+ <rect class="wa" y="106" width="340" height="114" fill="${BEAR_WATER[i]}"/>
+ <path d="M0 128 Q30 124 59 129 M233 125 Q273 120 340 127 M10 143 Q34 139 60 143 M280 143 Q302 139 329 143" stroke="#E8F5F8" stroke-opacity=".53" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+ <path d="M12 114 48 108 78 114 56 121 23 120Z M267 114 299 109 327 116 307 122 281 121Z" fill="#E9F3F7" opacity=".9"/>
+ <path class="gr" d="M0 167 Q22 158 54 163 L82 152 Q103 145 134 153 L172 147 Q207 144 239 156 L270 160 Q305 151 340 165V220H0Z" fill="${BEAR_ICE[i]}"/>
+ <path d="M0 191 Q44 178 82 191 T170 193 T255 188 T340 192 V220H0Z" fill="#F2F7F9" opacity=".8"/>
+ <path d="M16 199 46 195 62 199 M279 198 308 194 325 198" fill="none" stroke="#A8C6D5" stroke-width="1.5" stroke-linecap="round"/>
+ <g data-op=".8,.6,.25,0,0" fill="#687F8C" opacity=".65"><ellipse cx="46" cy="21" rx="33" ry="9"/><ellipse cx="74" cy="22" rx="28" ry="8"/><ellipse cx="246" cy="20" rx="31" ry="8"/></g>
+ <ellipse cx="170" cy="185" rx="90" ry="9" fill="#587C90" opacity=".13"/>
+ <g class="bobw"><g class="mb">
+ ${['img/umka-sad.png','img/umka-neutral.png','img/umka-happy.png'].map((src,j)=>`<image class="bear-art" data-mood="${j}" href="${src}" x="67" y="16" width="206" height="173" preserveAspectRatio="xMidYMid meet" opacity="${src===BEAR_IMAGES[i]?1:0}"/>`).join('')}
+ </g></g>
+ ${tr.map((t,j)=>`<g transform="translate(${t[0]} ${t[1]}) rotate(${t[2]})"><g class="tr ${j>=TRASH[i]?'gone':''}" data-i="${j}"><rect x="-10" y="-4" width="20" height="8" rx="3" fill="${['#A6B7C4','#C4D1D8','#D9BDAC'][j%3]}" stroke="#617C89" stroke-width="1"/><rect x="9" y="-2" width="4" height="4" rx="1" fill="#617C89"/></g></g>`).join('')}
+ <g data-op="0,0,0,.7,1" fill="#fff"><path d="M59 74l2 5 5 2-5 2-2 5-2-5-5-2 5-2z M288 91l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+ </svg>`;
+}
 function sceneSVG(lvn,id){
   const tr=[[96,158,-15,'#E9E1CF'],[205,168,12,'#C9D7C2'],[150,176,-5,'#B9C4CC'],[240,154,20,'#D9CBB0'],[72,174,8,'#C9D7C2'],[268,174,-12,'#E9E1CF']];
   return `<svg class="scene" id="${id}" viewBox="0 0 340 200" role="img" aria-label="Дом маскота">
@@ -300,22 +328,33 @@ function sceneSVG(lvn,id){
      <path d="M262 176c6-6 14-6 18 0-4 6-12 6-18 0zm18 0 6-4v8z" fill="#F2B27E"/><circle cx="24" cy="150" r="4" fill="#F6E27A"/><circle cx="318" cy="152" r="4" fill="#F2A7B8"/><circle cx="34" cy="160" r="3" fill="#F2A7B8"/></g>
   <g data-op="0,0,0,1,1" fill="#fff"><path d="M60 64l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M240 80l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M200 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
   ${tr.map((t,i)=>`<g transform="translate(${t[0]} ${t[1]}) rotate(${t[2]})"><g class="tr" data-i="${i}"><rect x="-15" y="-6" width="30" height="12" rx="4" fill="${t[3]}" stroke="#8C8577" stroke-width="1.5"/><rect x="13" y="-3" width="5" height="6" rx="1.5" fill="#8C8577"/></g></g>`).join('')}
-  <g transform="translate(170 110)"><g class="bobw"><g class="mb"><image href="${UMKA[lvn-1]}" x="-62" y="-70" width="124" height="105" preserveAspectRatio="xMidYMid meet"/></g>
-   <text class="mood" y="54" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="11" fill="#2E5A45">Умка (${MOOD[lvn-1]})</text></g></g>
+  <g transform="translate(170 110)"><g class="bobw"><g class="mb"><circle r="44" fill="#FFFFFF" fill-opacity=".72" stroke="#2E5A45" stroke-width="2" stroke-dasharray="6 4"/>
+   <text y="-4" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="12" fill="#2E5A45">маскот</text>
+   <text class="mood" y="12" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="11" fill="#2E5A45">(${MOOD[lvn-1]})</text></g></g></g>
   </svg>`;
 }
 function applyLevel(svg,lvn){
   if(!svg) return; const i=lvn-1;
+  if(svg.dataset.kind==='bear'){
+    svg.dataset.lv=lvn;
+    svg.querySelector('.sky').style.fill=BEAR_SKY[i];
+    svg.querySelector('.gr').style.fill=BEAR_ICE[i];
+    svg.querySelector('.wa').style.fill=BEAR_WATER[i];
+    svg.querySelectorAll('[data-op]').forEach(g=>g.style.opacity=g.dataset.op.split(',')[i]);
+    svg.querySelectorAll('.tr').forEach(t=>t.classList.toggle('gone',+t.dataset.i>=TRASH[i]));
+    svg.querySelectorAll('.bear-art').forEach(img=>img.style.opacity=img.getAttribute('href')===BEAR_IMAGES[i]?1:0);
+    svg.classList.toggle('happy',lvn>=4);
+    return;
+  }
   svg.querySelector('.sky').style.fill=SKY[i]; svg.querySelector('.gr').style.fill=GROUND[i]; svg.querySelector('.wa').style.fill=WATER[i];
   svg.querySelectorAll('[data-op]').forEach(g=>g.style.opacity=g.dataset.op.split(',')[i]);
   svg.querySelectorAll('.tr').forEach(t=>t.classList.toggle('gone',+t.dataset.i>=TRASH[i]));
   const mb=svg.querySelector('.mb'); mb.style.transform=`scale(${[.9,.95,1,1.08,1.14][i]})`;
-  svg.querySelector('.mb image').setAttribute('href',UMKA[i]);
-  svg.querySelector('.mood').textContent='Умка ('+MOOD[i]+')';
+  svg.querySelector('.mood').textContent='('+MOOD[i]+')';
   svg.classList.toggle('happy',lvn>=4);
 }
 const initScenes=()=>document.querySelectorAll('svg.scene[data-lv]').forEach(s=>applyLevel(s,+s.dataset.lv));
-function scene(lvn,id){return sceneSVG(lvn,id).replace('<svg ',`<svg data-lv="${lvn}" `)}
+function scene(lvn,id,f='plastic'){return (f==='plastic'?bearScene(lvn,id):sceneSVG(lvn,id)).replace('<svg ',`<svg data-lv="${lvn}" `)}
 
 /* ---------- ui helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -409,9 +448,9 @@ ACT.claim=()=>{S.challengeClaimed=true; S.leaves.plastic+=30; levelCheck('plasti
 
 V.path=p=>{const f=frOf(p.f||'plastic'),x=S.leaves[f.id],cur=lvOf(x); tmp.sel=tmp.sel||cur.n; const main=f.id==='plastic';
  return `${head(f.m,`${f.name} · дом: ${f.home}`)}
- <div class="card" style="padding:12px">${scene(tmp.sel,'sc-path')}
+ <div class="card" style="padding:12px">${scene(tmp.sel,'sc-path',f.id)}
   <div class="between"><span class="chip ${tmp.sel===cur.n?'':'gray'}">${tmp.sel===cur.n?'Сейчас':'Предпросмотр'}: уровень ${tmp.sel} · ${LV[tmp.sel-1].name}</span><b class="num" style="color:var(--green)">${x} листиков</b></div></div>
- ${main?'':'<div class="tip">'+I.info+'<span>Уровни такие же, как у Умка. Дом, характер и истории этого маскота — придумайте сами.</span></div>'}
+ ${main?'':'<div class="tip">'+I.info+'<span>Уровни такие же, как у Умки. Дом, характер и истории этого маскота — придумайте сами.</span></div>'}
  <h2>Тропа уровней</h2><p class="sub" style="margin-top:-8px">Нажми на уровень, чтобы увидеть, как изменится дом</p>
  <div class="path">${LV.map(l=>{const st=l.n<cur.n?'done':l.n===cur.n?'cur':'lock';
   return `<div class="lv ${st}"><button class="lvn" data-act="lvsel" data-n="${l.n}" aria-label="Уровень ${l.n}">${st==='done'?'✓':l.n}</button>
@@ -454,7 +493,7 @@ ACT.send=()=>{const f=tmp.rf; const before=S.leaves[f]; go('check',{f,before},{n
 V.check=p=>{const f=frOf(p.f),l=lvOf(p.before);
  return `<div style="height:20px"></div><p class="center" style="color:var(--lime);font-weight:900;letter-spacing:1.5px;font-size:14px">ПРОВЕРЯЕМ ОТЧЁТ…</p>
  <div class="spin"></div>
- <div class="card" style="padding:12px">${scene(l.n,'sc-check')}</div>
+ <div class="card" style="padding:12px">${scene(l.n,'sc-check',f.id)}</div>
  <p class="center sub">${f.name} · ${f.m}</p>`;};
 AFTER.check=p=>{setTimeout(()=>{
   const f=p.f; S.leaves[f]+=10; S.today[f]=(S.today[f]||0)+1; if(f==='plastic') S.weekPlastic++;
@@ -471,7 +510,7 @@ V.done=p=>{const f=frOf(p.f),after=S.leaves[f.id],lb=lvOf(p.before),la=lvOf(afte
   <span style="color:var(--lime);font-weight:900;letter-spacing:1.5px;font-size:14px">ОТЧЁТ ПРИНЯТ</span>
   <div class="big">+<span class="num" id="plus">0</span> листиков</div>
   <span class="sub">${f.name} · ${f.m} · <span class="num">${after}</span>${n?' / '+n.min:''}</span></div>
- <div class="card" style="padding:12px">${scene(lb.n,'sc-done')}
+ <div class="card" style="padding:12px">${scene(lb.n,'sc-done',f.id)}
   <p class="quote center">«${la.n>lb.n?la.quote:'Спасибо! Ещё '+(n?n.min-after:0)+' листиков — и мой дом станет лучше.'}»</p>
   <div class="bar"><i id="donebar" style="width:${pct(p.before)}%"></i></div></div>
  ${p.bonus?'<div class="fb ok"><b>Задание дня выполнено</b>+5 бонусных листиков</div>':''}
@@ -493,7 +532,7 @@ function showLevelUp(u){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.notificatio
   ov.innerHTML=`<p class="center" style="color:var(--lime);font-weight:900;letter-spacing:2px">НОВЫЙ УРОВЕНЬ!</p>
   <h1 class="center" style="color:#fff;font-size:32px">Уровень ${l.n} · ${l.name}</h1>
   <p class="center" style="color:#DCEBDD;font-weight:700">${f.m}: «${l.quote}»</p>
-  ${scene(Math.max(1,l.n-1),'sc-lv')}
+  ${scene(Math.max(1,l.n-1),'sc-lv',f.id)}
   <div style="background:var(--green-2);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="color:var(--lime);font-weight:900;font-size:12px;letter-spacing:1px">НАГРАДА</span><b>${l.reward}</b></div>
   <div style="flex:1"></div>
   <button class="btn lime" data-act="closeLv">Ура!</button>
@@ -583,7 +622,7 @@ V.profile=()=>`${head('Профиль')}
   <button class="li" data-go="about"><span class="grow">О проекте<small>Кто сделал Эко-тропу</small></span>›</button>
  </div>
  <div class="demo"><b>Режим показа на защите</b><p class="sub" style="font-size:13px">Чтобы быстро показать прокачку уровней</p>
-  <div class="grid2"><button class="btn small" data-act="demo50">+50 листиков Умка</button><button class="btn small ghost" data-act="demoReset">Сбросить прогресс</button></div>
+  <div class="grid2"><button class="btn small" data-act="demo50">+50 листиков Умке</button><button class="btn small ghost" data-act="demoReset">Сбросить прогресс</button></div>
   <button class="btn small ghost" data-act="demoOnb">Показать онбординг</button></div>`;
 AFTER.profile=()=>{const n=$('#pn'); if(n) n.onchange=()=>{S.name=n.value.trim()||'Имя'; save(); render();}; const tm=$('#tm'); if(tm) tm.onchange=()=>{S.time=tm.value; save(); toast('Напомним в '+S.time);};};
 ACT.remind=()=>{S.remind=!S.remind; go('profile',{},{noHist:true}); toast(S.remind?'Напоминания включены':'Напоминания выключены');};
